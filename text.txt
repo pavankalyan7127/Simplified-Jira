@@ -1,0 +1,412 @@
+// FlowTrack - Vite + React (JSX) + Tailwind
+// All files below are plain .jsx / .css. Paste each file into your src/ as shown.
+
+---
+
+// package.json (dependencies snippet) - add this to your existing package.json or run the install command below:
+/*
+Run this once in your project root to add routing:
+
+npm install react-router-dom@6
+
+(if you haven't already installed React/Tailwind from your Vite setup, follow Vite/Tailwind steps separately)
+*/
+
+---
+
+// src/main.jsx
+```jsx
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App'
+import './index.css'
+
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
+)
+```
+
+---
+
+// src/index.css
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* small customizations to match the soft UI in the design */
+:root{
+  --bg:#f3f9ff; /* very light blue */
+}
+html,body,#root{height:100%;}
+body{
+  @apply bg-white;
+  background: linear-gradient(180deg, #f6fbff 0%, #eef6fb 100%);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+
+/* subtle card shadow */
+.card-shadow{box-shadow: 0 6px 18px rgba(11,35,70,0.06);} 
+
+```
+
+---
+
+// src/App.jsx
+```jsx
+import React from 'react'
+import { Routes, Route } from 'react-router-dom'
+import Sidebar from './components/Sidebar'
+import Navbar from './components/Navbar'
+import Dashboard from './pages/Dashboard'
+import Projects from './pages/Projects'
+import Reports from './pages/Reports'
+import Settings from './pages/Settings'
+
+export default function App(){
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar />
+      <div className="flex-1 flex flex-col">
+        <Navbar />
+        <main className="p-6 md:p-8 lg:p-10">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/components/Sidebar.jsx
+```jsx
+import React from 'react'
+import { NavLink } from 'react-router-dom'
+
+function IconLogo(){
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">FT</div>
+      <span className="text-lg font-semibold text-slate-700">FlowTrack</span>
+    </div>
+  )
+}
+
+export default function Sidebar(){
+  return (
+    <aside className="w-64 bg-white border-r border-slate-100 h-screen sticky top-0 p-6 flex flex-col gap-6 card-shadow">
+      <IconLogo />
+
+      <div>
+        <label className="text-xs text-slate-400 uppercase">Current Project</label>
+        <select className="mt-2 w-full rounded-md p-2 border border-slate-200 text-sm bg-slate-50">
+          <option>Q2 Launch</option>
+          <option>Website Redesign</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="text-xs text-slate-400 uppercase">Quick Actions</label>
+        <div className="mt-2 flex flex-col gap-2">
+          <button className="text-left bg-blue-50 text-blue-600 px-3 py-2 rounded-md text-sm">+ New Project</button>
+          <button className="text-left bg-slate-50 px-3 py-2 rounded-md text-sm">+ New Task</button>
+          <button className="text-left bg-slate-50 px-3 py-2 rounded-md text-sm">+ New Cycle</button>
+        </div>
+      </div>
+
+      <div className="mt-auto">
+        <label className="text-xs text-slate-400 uppercase">Team Members</label>
+        <ul className="mt-3 flex flex-col gap-3">
+          {['Sarah Harris','John White','Emma Martinez','Mike Kim'].map((n,i)=> (
+            <li key={i} className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-sm">{n.split(' ').map(s=>s[0]).slice(0,2).join('')}</div>
+              <div className="text-sm">
+                <div className="font-medium text-slate-700">{n}</div>
+                <div className="text-xs text-slate-400">Designer</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <nav className="mt-6">
+        <NavLink to="/" className={({isActive})=>`block py-2 text-sm rounded-md ${isActive? 'bg-blue-50 text-blue-600' : 'text-slate-600 hover:bg-slate-50'}`}>
+          Dashboard
+        </NavLink>
+        <NavLink to="/projects" className={({isActive})=>`block py-2 mt-1 text-sm rounded-md ${isActive? 'bg-blue-50 text-blue-600' : 'text-slate-600 hover:bg-slate-50'}`}>
+          Projects
+        </NavLink>
+        <NavLink to="/reports" className={({isActive})=>`block py-2 mt-1 text-sm rounded-md ${isActive? 'bg-blue-50 text-blue-600' : 'text-slate-600 hover:bg-slate-50'}`}>
+          Reports
+        </NavLink>
+        <NavLink to="/settings" className={({isActive})=>`block py-2 mt-1 text-sm rounded-md ${isActive? 'bg-blue-50 text-blue-600' : 'text-slate-600 hover:bg-slate-50'}`}>
+          Settings
+        </NavLink>
+      </nav>
+    </aside>
+  )
+}
+```
+
+---
+
+// src/components/Navbar.jsx
+```jsx
+import React from 'react'
+
+export default function Navbar(){
+  return (
+    <header className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-transparent">
+      <div className="flex items-center gap-4">
+        <h2 className="text-slate-600 font-semibold">Dashboard</h2>
+        <div className="text-xs text-slate-400">Overview of project metrics</div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <input className="hidden md:block border border-slate-200 rounded-full px-3 py-2 text-sm bg-white" placeholder="Search" />
+        <button className="p-2 rounded-full bg-slate-50 border border-slate-100">⟳</button>
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">AJ</div>
+          <div className="text-sm text-slate-600">Alex Johnson</div>
+        </div>
+      </div>
+    </header>
+  )
+}
+```
+
+---
+
+// src/components/Dashboard/ProjectOverview.jsx
+```jsx
+import React from 'react'
+
+export default function ProjectOverview(){
+  return (
+    <div className="bg-white rounded-lg p-5 card-shadow">
+      <div className="flex items-center justify-between">
+        <h3 className="text-slate-700 font-semibold">Project Overview</h3>
+        <div className="text-blue-600 font-medium">3</div>
+      </div>
+
+      <div className="mt-4 text-sm text-slate-500">
+        <div className="flex justify-between"><div>Active Projects</div><div className="text-slate-600">3</div></div>
+        <div className="flex justify-between mt-2"><div>Total Tasks</div><div className="text-slate-600">45</div></div>
+        <div className="flex justify-between mt-2"><div>Completed</div><div className="text-slate-600">20</div></div>
+
+        <div className="mt-4 bg-slate-100 rounded-full h-2 w-full overflow-hidden">
+          <div className="h-2 rounded-full bg-blue-300" style={{width:'65%'}}></div>
+        </div>
+        <div className="text-xs text-slate-400 mt-2">65% Completion</div>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/components/Dashboard/CurrentWorkCycle.jsx
+```jsx
+import React from 'react'
+
+export default function CurrentWorkCycle(){
+  return (
+    <div className="bg-white rounded-lg p-5 card-shadow">
+      <h3 className="text-slate-700 font-semibold">Current Work Cycle</h3>
+      <div className="mt-3 text-sm text-slate-500">
+        <div className="flex justify-between"><div className="font-medium text-slate-600">Q2 Launch Cycle</div><div className="text-xs text-slate-400">End: Oct 28</div></div>
+        <div className="mt-3 text-red-500 font-medium">5 Days Remaining</div>
+        <div className="mt-3 bg-slate-100 rounded-full h-2 w-full overflow-hidden">
+          <div className="h-2 rounded-full bg-blue-300" style={{width:'40%'}}></div>
+        </div>
+
+        <div className="mt-4 flex gap-3">
+          <button className="flex-1 py-2 rounded-md border border-slate-200">View Details</button>
+          <button className="flex-1 py-2 rounded-md bg-blue-600 text-white">+ Add Task</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/components/Dashboard/TeamPerformance.jsx
+```jsx
+import React from 'react'
+
+export default function TeamPerformance(){
+  return (
+    <div className="bg-white rounded-lg p-5 card-shadow">
+      <h3 className="text-slate-700 font-semibold">Team Performance</h3>
+      <div className="mt-4 text-sm text-slate-500">
+        <div className="flex justify-between"><div>Team Members</div><div className="text-slate-600">4</div></div>
+        <div className="flex justify-between mt-2"><div>Avg. Completion</div><div className="text-slate-600">78%</div></div>
+        <div className="flex justify-between mt-2"><div>On-Time Rate</div><div className="text-slate-600">92%</div></div>
+
+        <div className="mt-3 bg-slate-100 rounded-full h-2 w-full overflow-hidden">
+          <div className="h-2 rounded-full bg-blue-300" style={{width:'92%'}}></div>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/components/Dashboard/ProgressBoard.jsx
+```jsx
+import React from 'react'
+
+function TaskCard({title, date}){
+  return (
+    <div className="bg-white rounded-md p-3 border border-slate-100 flex items-start justify-between">
+      <div>
+        <div className="text-sm font-medium text-slate-700">{title}</div>
+        <div className="text-xs text-slate-400 mt-1">{date}</div>
+      </div>
+      <div className="w-3 h-3 rounded-full bg-red-400 mt-1"></div>
+    </div>
+  )
+}
+
+export default function ProgressBoard(){
+  return (
+    <div className="bg-white rounded-lg p-5 card-shadow">
+      <div className="flex items-center justify-between">
+        <h3 className="text-slate-700 font-semibold">Progress Board</h3>
+        <div className="text-xs text-slate-400">To Do <span className="ml-2 bg-slate-100 px-2 py-1 rounded-full text-xs">15</span></div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="col-span-1 md:col-span-1">
+          <div className="bg-slate-50 rounded-md p-3 space-y-3 h-full">
+            <TaskCard title="Design Homepage Mockup" date="Oct 25" />
+            <TaskCard title="API Integration" date="Oct 24" />
+          </div>
+        </div>
+        <div className="col-span-2 md:col-span-2 bg-white rounded-md border border-dashed border-slate-100" style={{minHeight:220}}>
+          {/* large empty area (right side) */}
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/pages/Dashboard.jsx
+```jsx
+import React from 'react'
+import ProjectOverview from '../components/Dashboard/ProjectOverview'
+import CurrentWorkCycle from '../components/Dashboard/CurrentWorkCycle'
+import TeamPerformance from '../components/Dashboard/TeamPerformance'
+import ProgressBoard from '../components/Dashboard/ProgressBoard'
+
+export default function Dashboard(){
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <ProjectOverview />
+        <CurrentWorkCycle />
+        <TeamPerformance />
+      </div>
+
+      <ProgressBoard />
+    </div>
+  )
+}
+```
+
+---
+
+// src/pages/Projects.jsx
+```jsx
+import React from 'react'
+
+export default function Projects(){
+  return (
+    <div className="space-y-6">
+      <div className="bg-white p-5 rounded-lg card-shadow">
+        <h3 className="text-slate-700 font-semibold">Projects</h3>
+        <p className="text-sm text-slate-500 mt-2">Create, view and manage projects. This page is a placeholder you can extend.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white p-4 rounded-lg card-shadow">Project card placeholder</div>
+        <div className="bg-white p-4 rounded-lg card-shadow">Project card placeholder</div>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/pages/Reports.jsx
+```jsx
+import React from 'react'
+
+export default function Reports(){
+  return (
+    <div className="space-y-6">
+      <div className="bg-white p-5 rounded-lg card-shadow">
+        <h3 className="text-slate-700 font-semibold">Reports</h3>
+        <p className="text-sm text-slate-500 mt-2">Analytics and reports placeholder. Add charts or export options here.</p>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// src/pages/Settings.jsx
+```jsx
+import React from 'react'
+
+export default function Settings(){
+  return (
+    <div className="space-y-6">
+      <div className="bg-white p-5 rounded-lg card-shadow">
+        <h3 className="text-slate-700 font-semibold">Settings</h3>
+        <p className="text-sm text-slate-500 mt-2">Application settings and preferences.</p>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+// Notes
+/*
+1. All files are JSX (no TypeScript). Paste them into src/ following the folder structure.
+2. I used Tailwind utility classes; tweak spacing/colors as you like.
+3. If you want icons, install a lightweight icon set (eg react-icons) and replace the simple glyphs.
+4. To run:
+   npm install
+   npm run dev
+   (and ensure tailwind is built per your Tailwind setup)
+
+If you want, I can now:
+- convert one of these components into a fully responsive version,
+- add small interactivity (expand/collapse, modal for Add Task),
+- or generate ready-to-copy ZIP.
+*/
